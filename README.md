@@ -2,7 +2,7 @@
 
 ![Smart Traffic RL Dashboard](docs/dashboard.png)
 
-*Fixed-time traffic control versus Shared Double DQN after 30 training epochs, using identical traffic arrivals. In this snapshot, the trained model reduces average waiting time by 55.3% and increases vehicle throughput by 5.1%.*
+*Fixed-time traffic control versus Shared Double DQN after 30 training epochs, using identical traffic arrivals. In this snapshot, the trained model reduces average waiting time by 58.2% and increases vehicle throughput by 9.4%.*
 
 Train a reinforcement learning agent to control four connected traffic lights. Watch two synchronized simulations with identical arrivals and compare how many vehicles stop, how long they wait, and how many leave the network.
 
