@@ -1,5 +1,9 @@
 # Smart Traffic DQN
 
+![Smart Traffic RL Dashboard](docs/dashboard.png)
+
+*Fixed-time traffic control versus Shared Double DQN after 30 training epochs, using identical traffic arrivals. In this snapshot, the trained model reduces average waiting time by 55.3% and increases vehicle throughput by 5.1%.*
+
 Train a reinforcement learning agent to control four connected traffic lights. Watch two synchronized simulations with identical arrivals and compare how many vehicles stop, how long they wait, and how many leave the network.
 
 Each intersection uses the same **Double DQN** to choose whether to hold or switch its green direction. The simulator enforces signal timing. The browser dashboard lets you train a few epochs at a time, replay decisions, and compare saved models against fixed timing and a queue-based rule.
