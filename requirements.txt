@@ -1,0 +1,5 @@
+# Accept an existing 2.15.0 build (including +cpu and +cu132).
+# Offer CPU wheels for a fresh setup. Use requirements-cu132.txt for the exact CUDA build.
+--find-links https://download.pytorch.org/whl/cpu/torch/
+torch==2.15.0
+-r requirements/common.txt

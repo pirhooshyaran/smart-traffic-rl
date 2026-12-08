@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Traffic signal control · DQN</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="map.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="light">●</div>
+      <h1>Traffic signal control</h1>
+      <span class="sub">DQN experiment</span>
+      <div class="fill"></div>
+      <button id="load">Load checkpoint</button><button id="save">Save checkpoint</button
+      ><button id="quit">Exit</button>
+    </header>
+    <main>
+      <div id="message" role="alert" hidden></div>
+      <div class="top">
+        <section class="live">
+          <div class="bar">
+            <h2>Synchronized playback</h2>
+            <span id="playing" class="pill">Preparing</span>
+            <div class="fill"></div>
+            <label
+              >Scenario
+              <select id="scenario"></select></label
+            ><label
+              >Demand
+              <select id="demand">
+                <option>Light</option>
+                <option>Medium</option>
+                <option>Heavy</option>
+                <option>Rush</option>
+              </select></label
+            >
+            <label>Seed <input type="number" id="seed" min="0" /></label
+            ><button id="apply">Apply</button>
+          </div>
+          <div class="maps">
+            <article>
+              <div class="bar">
+                <strong id="leftTitle">BEFORE TRAINING</strong
+                ><select id="left" aria-label="Reference controller"></select
+                ><button class="expand" title="Expand reference map" aria-label="Expand reference map">
+                  Expand
+                </button>
+              </div>
+              <canvas id="a" width="1200" height="730" aria-label="Reference traffic"></canvas>
+              <div id="as" class="counts"></div>
+            </article>
+            <article>
+              <div class="bar">
+                <strong class="green">CURRENT MODEL</strong><b id="current">Fixed time</b
+                ><span class="pill" id="pin">No training yet</span
+                ><button class="expand" title="Expand current map" aria-label="Expand current map">
+                  Expand
+                </button>
+              </div>
+              <canvas id="b" width="1200" height="730" aria-label="Current traffic"></canvas>
+              <div id="bs" class="counts"></div>
+            </article>
+          </div>
+          <div class="bar small">
+            <span>Approach queue</span><span class="low">━ 0–2</span><span class="mid">━ 3–5</span
+            ><span class="high">━ 6+</span>
+            <div class="fill"></div>
+            <span id="arrivals"></span>
+          </div>
+          <div class="bar playback">
+            <button id="play">Ⅱ Pause</button><button id="step">▷ Step</button
+            ><button id="replay">↻ Replay both</button>
+            <label
+              >Speed
+              <select id="speed">
+                <option value=".25">0.25×</option>
+                <option value=".5">0.5×</option>
+                <option selected value="1">1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+              </select></label
+            >
+            <input
+              type="range"
+              id="tick"
+              min="0"
+              max="1"
+              value="0"
+              aria-label="Shared simulation tick"
+            /><b id="clock"></b>
+          </div>
+        </section>
+        <aside>
+          <section>
+            <div class="bar">
+              <h2>Training</h2>
+              <div class="fill"></div>
+              <span class="pill" id="epochs">0 epochs</span>
+            </div>
+            <fieldset id="settings">
+              <div class="fields">
+                <label
+                  >Additional epochs<span class="counter"
+                    ><button id="minus">−</button
+                    ><input id="count" type="number" min="1" value="1" /><button id="plus">
+                      +
+                    </button></span
+                  ></label
+                >
+                <label>Learning rate<input id="learning_rate" type="number" step="any" min="0" /></label>
+                <label
+                  >Hidden layers<input id="hidden_sizes" title="Comma-separated widths, e.g. 64,64"
+                /></label>
+                <label>Episodes per epoch<input id="episodes_per_epoch" type="number" min="1" /></label>
+              </div>
+              <details>
+                <summary>Advanced settings</summary>
+                <p id="architecture"></p>
+                <label
+                  >Training traffic
+                  <select id="mix">
+                    <option value="follow">Applied scenario</option>
+                    <option value="configured">Configured training mix</option>
+                  </select></label
+                >
+                <div id="advanced" class="fields"></div>
+              </details>
+            </fieldset>
+            <div id="ready" class="bar">
+              <button id="new">↻ New run</button><button id="train" class="primary fill">▶ Train</button>
+            </div>
+            <div id="running" class="bar" hidden>
+              <button id="pause" class="primary fill">Pause training</button
+              ><button id="stop">Stop training</button>
+            </div>
+            <p id="progress" role="status"></p>
+            <p id="algorithm"></p>
+            <p id="warning"></p>
+          </section>
+          <section class="learn">
+            <h2>Learning curves</h2>
+            <div id="tabs" class="bar">
+              <button data-key="reward" class="active">Reward</button
+              ><button data-key="loss">Loss</button><button data-key="epsilon">Exploration</button>
+            </div>
+            <div id="learning"></div>
+            <p id="learnNote"></p>
+          </section>
+        </aside>
+      </div>
+      <section>
+        <div class="bar">
+          <h2 id="changeTitle">Before and after training</h2>
+          <div class="fill"></div>
+          <span id="pair"></span>
+        </div>
+        <div id="metrics" class="four"></div>
+        <p>
+          Stopped includes cars waiting to enter. Mean wait counts all generated cars so far. Reward is
+          minus total waiting time.
+        </p>
+        <details>
+          <summary>Live traffic history</summary>
+          <div id="timeline" class="four"></div>
+        </details>
+      </section>
+      <section>
+        <div class="bar">
+          <h2>Performance by epoch</h2>
+          <span class="blue">━ DQN</span><span>┄ Fixed time</span>
+          <div class="fill"></div>
+          <span id="protocol"></span>
+        </div>
+        <div id="charts" class="four"></div>
+      </section>
+      <section id="actions">
+        <div class="bar">
+          <h2>Action frequencies</h2>
+          <div class="fill"></div>
+          <label
+            >Inspect
+            <select id="actionModel"></select
+          ></label>
+        </div>
+        <div id="actionBody"></div>
+      </section>
+      <section>
+        <div class="bar">
+          <h2>Checkpoint comparison</h2>
+          <div class="fill"></div>
+          <button id="choose">Select models</button
+          ><button id="compare" class="primary">Run comparison</button
+          ><button id="export">Export CSV</button>
+        </div>
+        <p id="insight"></p>
+        <div class="table">
+          <table>
+            <thead>
+              <tr>
+                <th>Controller</th>
+                <th>Mean stopped</th>
+                <th>Cars exited</th>
+                <th>Wait / car</th>
+                <th>Wait vs fixed time</th>
+                <th>Mean queue</th>
+                <th>Total reward</th>
+                <th>Left map</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="evalStatus"></p>
+        <p id="location"></p>
+      </section>
+    </main>
+    <dialog id="loader">
+      <h2>Continue from a checkpoint</h2>
+      <p>Choose a trusted project file. Further training creates a separate continuation folder.</p>
+      <select id="files"></select
+      ><input id="path" placeholder="Or paste the full local path to a .pt file" />
+      <div class="bar">
+        <button data-close>Cancel</button><button id="restore" class="primary">Load</button>
+      </div>
+    </dialog>
+    <dialog id="chooser">
+      <h2>Show in the comparison table</h2>
+      <p>All checkpoints remain available for playback and CSV export.</p>
+      <div id="checks"></div>
+      <button id="all">Show all</button> <button data-close class="primary">Done</button>
+    </dialog>
+  </body>
+</html>

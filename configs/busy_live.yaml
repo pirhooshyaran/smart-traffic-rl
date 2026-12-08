@@ -1,0 +1,16 @@
+# Browser dashboard defaults. Rates are expected vehicles per entry per simulation tick.
+# Order: north, south, east, west. There are two entries for each direction.
+rates:
+  balanced: [0.30, 0.30, 0.30, 0.30]
+  horizontal: [0.18, 0.18, 0.42, 0.42]
+  vertical: [0.42, 0.42, 0.18, 0.18]
+training_mix: {balanced: 1.0}
+epochs: 10
+episodes_per_epoch: 8
+panel_demand: Medium
+max_steps: 350
+epsilon_decay_steps: 60000
+simulation_speed: 8
+moving_average: 3
+eval_seed: 100
+eval_episodes: 5

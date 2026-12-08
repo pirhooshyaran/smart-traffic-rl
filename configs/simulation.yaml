@@ -1,0 +1,15 @@
+cells_per_segment: 12
+min_green: 5
+max_green: 30
+yellow: 2
+all_red: 1
+fixed_green: 15
+queue_scale: 12
+wait_scale: 60
+# Order is north, south, east, west. Rates are per boundary approach per tick.
+rates:
+  balanced: [0.15, 0.15, 0.15, 0.15]
+  horizontal: [0.08, 0.08, 0.25, 0.25]
+  vertical: [0.25, 0.25, 0.08, 0.08]
+# Each pair is an exclusive end fraction and a named rates profile.
+dynamic_schedule: [[0.30, balanced], [0.70, horizontal], [1.0, vertical]]

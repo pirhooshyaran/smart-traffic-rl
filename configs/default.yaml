@@ -1,0 +1,12 @@
+seed: 42
+device: cpu
+output_dir: outputs
+checkpoint_dir: null
+simulation_speed: 1.0
+fps: 60
+moving_average: 10
+# Preserve dashboard demand scaling across checkpoint resumes.
+panel_base_rates: null
+panel_scenario: null
+panel_demand: null
+panel_mix: null

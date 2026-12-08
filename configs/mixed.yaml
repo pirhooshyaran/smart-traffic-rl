@@ -1,0 +1,6 @@
+# Optional second experiment. Start a new run to use a different curriculum.
+epochs: 50
+episodes_per_epoch: 10
+max_steps: 1000
+epsilon_decay_steps: 100000
+training_mix: {balanced: 0.40, horizontal: 0.25, vertical: 0.25, dynamic: 0.10}

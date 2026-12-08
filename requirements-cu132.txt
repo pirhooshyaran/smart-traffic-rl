@@ -1,0 +1,4 @@
+# For a new environment specifically targeting the official CUDA 13.2 distribution.
+--find-links https://download.pytorch.org/whl/cu132/torch/
+-r requirements.txt
+torch==2.15.0+cu132

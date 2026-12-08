@@ -1,0 +1,6 @@
+numpy==2.3.5
+gymnasium==1.2.3
+pygame==2.6.1
+matplotlib==3.10.8
+PyYAML==6.0.3
+pytest==9.0.2
